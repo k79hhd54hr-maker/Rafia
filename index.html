@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>I love you, Rafia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#07030c;--rose:#ff8fc2;--ink:#ffe9f3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.msg{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 7vh);text-align:center;color:var(--ink);font-family:Georgia,"Times New Roman","Noto Serif Bengali",serif;opacity:0;transition:opacity 3s ease;pointer-events:none;padding:0 20px}
+.msg.on{opacity:1}
+.msg h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(34px,9vw,64px);text-shadow:0 0 24px rgba(255,90,160,.75)}
+.msg p{margin:10px 0 0;font-size:clamp(17px,4.5vw,24px);color:var(--rose)}
+.hint{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;color:#ffffff66;font:13px Georgia,serif}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="msg" id="msg"><h1>I love you, Rafia</h1><p>আমি তোমাকে ভালোবাসি</p></div>
+<div class="hint">tap to replay</div>
+<script>
+(function(){
+var R=Math.random,PI=Math.PI;
+var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+var W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,1.5),focal=500;
+function resize(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;focal=H*dpr/(2*Math.tan(25*PI/180));}
+addEventListener('resize',resize);resize();
+
+var words=["I love you","Rafia","আমি তোমাকে ভালোবাসি","Rafia","Ich liebe dich","Te amo","Je t’aime","Ti amo","Rafia","Seni seviyorum","मैं तुमसे प्यार करता हूँ","사랑해요","愛してる","我爱你","Я тебя люблю","Rafia","أحبك","Ik hou van je","Jag älskar dig","Σ’ αγαπώ","I love you, Rafia","Rafia","Te quiero","Aku cinta kamu","Mahal kita","Rafia","Ina son ka","Ngiyakuthanda","Szeretlek","Kocham cię","Rafia","Ya tebe kokhayu"];
+var colors=['#ff3d8b','#ff7ab5','#ffd0e6','#ffd75e','#5dffb0','#c58bff'];
+var atlas=colors.map(function(col){
+  var a=document.createElement('canvas');a.width=1024;a.height=512;
+  var g=a.getContext('2d');g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+  words.forEach(function(w,i){
+    var size=38,f=function(){g.font='italic '+size+'px Georgia,"Noto Sans Bengali","Noto Sans",serif';};
+    f();var m=g.measureText(w).width;
+    if(m>240){size=Math.floor(size*240/m);f();}
+    g.fillText(w,(i%4)*256+128,Math.floor(i/4)*64+32);
+  });
+  return a;
+});
+
+var P0=[],PC=[],PO=[],CLS=[],WD=[],SZ=[],RN=[];
+function add(c,o,cls,sz,rn){
+  var a=R()*PI*2,b=Math.acos(2*R()-1),r=5+R()*5;
+  P0.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));
+  PC.push(c[0],c[1],c[2]);PO.push(o[0],o[1],o[2]);
+  CLS.push(cls);WD.push(Math.floor(R()*32));SZ.push(sz);RN.push(rn);
+}
+var rings=[{n:8,L:1.7,a:1.25,c:-0.9,off:0},{n:8,L:1.5,a:0.85,c:-0.7,off:.5},{n:7,L:1.25,a:0.55,c:-0.5,off:0},{n:6,L:0.9,a:0.3,c:-0.3,off:.5}];
+function loc(L,a,c,t,s){
+  var x=0.12+L/c*(Math.cos(a)-Math.cos(a+c*t));
+  var y=L/c*(Math.sin(a+c*t)-Math.sin(a));
+  var wd=0.34*L*Math.pow(Math.sin(PI*Math.pow(t,0.75)),0.85);
+  return [x,y+s*s*0.12*L*wd,s*wd];
+}
+function rot(p,th,dy){var cs=Math.cos(th),sn=Math.sin(th);return [p[0]*cs+p[2]*sn,p[1]+dy,-p[0]*sn+p[2]*cs];}
+rings.forEach(function(rg,k){
+  var cnt=Math.round(100*rg.L);
+  for(var i=0;i<rg.n;i++){
+    var th=(i+rg.off)/rg.n*PI*2+(R()-.5)*.08;
+    for(var j=0;j<cnt;j++){
+      var t=Math.pow(R(),0.9),s=R()*2-1;
+      var o=loc(rg.L,rg.a,rg.c,t,s),cl=loc(rg.L,0.05+rg.a*0.12,rg.c*0.3,t,s*0.8);
+      var mx=t*0.8+k*0.05+R()*0.2;
+      add(rot(cl,th,k*0.02),rot(o,th,k*0.02),mx<0.35?0:(mx<0.7?1:2),0.3+R()*0.12,k*0.08+R()*0.1);
+    }
+  }
+});
+for(var i=0;i<160;i++){var a=R()*PI*2,r=Math.sqrt(R())*0.22,p=[Math.cos(a)*r,0.05+R()*0.35,Math.sin(a)*r];add(p,p,3,0.18,0.4);}
+for(var i=0;i<300;i++){var t=R(),p=[0.18*Math.sin(t*2.5)+(R()-.5)*0.07,-0.05-t*3.4,(R()-.5)*0.07];add(p,p,4,0.22,R()*0.5);}
+for(var i=0;i<300;i++){var a=R()*PI*2,b=Math.acos(2*R()-1),r=2.5+R()*3.5,p=[r*Math.sin(b)*Math.cos(a),r*Math.cos(b)*0.8,r*Math.sin(b)*Math.sin(a)];add(p,p,5,0.22+R()*0.1,R()*0.5);}
+var N=CLS.length;
+var P0a=new Float32Array(P0),PCa=new Float32Array(PC),POa=new Float32Array(PO);
+
+var msg=document.getElementById('msg'),t0=performance.now();
+addEventListener('pointerdown',function(){t0=performance.now();msg.classList.remove('on');});
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cl(x){return x<0?0:x>1?1:x;}
+function sm(x){x=cl(x);return x*x*(3-2*x);}
+function frame(now){
+  var t=(now-t0)/1000;if(still)t=Math.max(t,12);
+  var intro=cl(t/3.5),bloom=cl((t-3)/7);
+  var base=Math.max(7.5,4.6/(2*Math.tan(25*PI/180)*Math.min(W/H,1)));
+  var d=base*(1-0.3*(0.5-0.5*Math.cos(Math.max(0,t-8)*0.18)));
+  var ang=t*0.14,cx=Math.sin(ang)*d,cy=1.1+Math.sin(t*0.2)*0.5,cz=Math.cos(ang)*d;
+  var fx=-cx,fy=-0.5-cy,fz=-cz,fl=Math.sqrt(fx*fx+fy*fy+fz*fz);fx/=fl;fy/=fl;fz/=fl;
+  var rx=-fz,rz=fx,rl=Math.sqrt(rx*rx+rz*rz);rx/=rl;rz/=rl;
+  var upx=-rz*fy, upy=rz*fx-rx*fz, upz=rx*fy;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#07030c';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.globalCompositeOperation='lighter';
+  var hw=cv.width/2,hh=cv.height/2,baseA=0.4+0.6*sm(intro*1.5);
+  for(var i=0;i<N;i++){
+    var i3=i*3,rn=RN[i];
+    var e=sm(intro-rn*0.3),b=sm((bloom-rn*0.35)/0.65);
+    var x=P0a[i3]+(PCa[i3]-P0a[i3])*e,y=P0a[i3+1]+(PCa[i3+1]-P0a[i3+1])*e,z=P0a[i3+2]+(PCa[i3+2]-P0a[i3+2])*e;
+    x+=(POa[i3]-x)*b;y+=(POa[i3+1]-y)*b;z+=(POa[i3+2]-z)*b;
+    x+=0.025*Math.sin(t*1.3+rn*40);y+=0.025*Math.cos(t*1.1+rn*31);z+=0.025*Math.sin(t*0.9+rn*23);
+    var vx=x-cx,vy=y-cy,vz=z-cz;
+    var zz=vx*fx+vy*fy+vz*fz;if(zz<0.5)continue;
+    var sx=hw+(vx*rx+vz*rz)/zz*focal,sy=hh-(vx*upx+vy*upy+vz*upz)/zz*focal;
+    var w=Math.max(SZ[i]*focal/zz*3.2,6),h=w/4;
+    if(sx<-w||sx>cv.width+w||sy<-h||sy>cv.height+h)continue;
+    var wd=WD[i];
+    ctx.globalAlpha=Math.min(1,baseA*(0.55+0.45*Math.min(1,6/zz)));
+    ctx.drawImage(atlas[CLS[i]],(wd%4)*256,Math.floor(wd/4)*64,256,64,sx-w/2,sy-h/2,w,h);
+  }
+  ctx.globalAlpha=1;
+  if(t>9)msg.classList.add('on');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
